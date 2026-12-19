@@ -1,0 +1,17 @@
+using System;
+using CinemaBooking.Application.ServiceContracts;
+using CinemaBooking.Application.Services;
+using FluentValidation;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace CinemaBooking.Application;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddApplication(this IServiceCollection services)
+    {
+        services.AddScoped<ICinemaService, CinemaService>();
+        services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly);
+        return services;
+    }
+}
