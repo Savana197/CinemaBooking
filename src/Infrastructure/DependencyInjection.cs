@@ -14,6 +14,7 @@ public static class DependencyInjection
             options.UseSqlServer(configuration.GetConnectionString("Default")));
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<ICinemaRepository, CinemaRepository>();
+        services.AddScoped<IMovieRepository, MovieRepository>();
         return services;
     }
 }
