@@ -12,6 +12,7 @@ public static class DependencyInjection
     {
         services.AddScoped<ICinemaService, CinemaService>();
         services.AddScoped<IMovieService, MovieService>();
+        services.AddScoped<ISeatTypeService, SeatTypeService>();
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly);
         return services;
     }
