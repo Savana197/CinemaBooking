@@ -131,7 +131,7 @@ namespace CinemaBooking.Infrastructure.Data.Migrations
 
                     b.ToTable("Halls", t =>
                         {
-                            t.HasCheckConstraint("CK_Hall_GridColumns", "[GridColumns] BETWEEN 1 AND 60");
+                            t.HasCheckConstraint("CK_Hall_GridColumns", "[GridColumns] BETWEEN 4 AND 200");
 
                             t.HasCheckConstraint("CK_Hall_GridRows", "[GridRows] BETWEEN 1 AND 50");
                         });
@@ -406,7 +406,7 @@ namespace CinemaBooking.Infrastructure.Data.Migrations
                         {
                             t.HasCheckConstraint("CK_SeatType_Surcharge", "[Surcharge] >= 0");
 
-                            t.HasCheckConstraint("CK_SeatType_Width", "[Width] IN (1, 2)");
+                            t.HasCheckConstraint("CK_SeatType_Width", "[Width] IN (4, 5, 8)");
                         });
 
                     b.HasData(
@@ -416,7 +416,7 @@ namespace CinemaBooking.Infrastructure.Data.Migrations
                             Code = "STANDARD",
                             Name = "Standard",
                             Surcharge = 0m,
-                            Width = 1
+                            Width = 4
                         },
                         new
                         {
@@ -424,7 +424,7 @@ namespace CinemaBooking.Infrastructure.Data.Migrations
                             Code = "VIP",
                             Name = "VIP",
                             Surcharge = 200m,
-                            Width = 1
+                            Width = 5
                         },
                         new
                         {
@@ -432,7 +432,7 @@ namespace CinemaBooking.Infrastructure.Data.Migrations
                             Code = "LOVE",
                             Name = "Love seat (for two)",
                             Surcharge = 300m,
-                            Width = 2
+                            Width = 8
                         },
                         new
                         {
@@ -440,7 +440,7 @@ namespace CinemaBooking.Infrastructure.Data.Migrations
                             Code = "WHEELCHAIR",
                             Name = "Wheelchair accessible",
                             Surcharge = 0m,
-                            Width = 1
+                            Width = 8
                         });
                 });
 

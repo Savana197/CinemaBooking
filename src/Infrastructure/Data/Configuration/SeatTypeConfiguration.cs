@@ -16,13 +16,13 @@ public class SeatTypeConfiguration : IEntityTypeConfiguration<SeatType>
         b.ToTable(t =>
         {
             t.HasCheckConstraint("CK_SeatType_Surcharge", "[Surcharge] >= 0");
-            t.HasCheckConstraint("CK_SeatType_Width", "[Width] IN (1, 2)");
+            t.HasCheckConstraint("CK_SeatType_Width", "[Width] IN (4, 5, 8)");
         });
 
         b.HasData(
-            new SeatType { Id = 1, Code = "STANDARD",   Name = "Standard",          Surcharge = 0m,   Width = 1 },
-            new SeatType { Id = 2, Code = "VIP",        Name = "VIP",                 Surcharge = 200m, Width = 1 },
-            new SeatType { Id = 3, Code = "LOVE",       Name = "Love seat (for two)", Surcharge = 300m, Width = 2 },
-            new SeatType { Id = 4, Code = "WHEELCHAIR", Name = "Wheelchair accessible", Surcharge = 0m,  Width = 1 });
+            new SeatType { Id = 1, Code = "STANDARD",   Name = "Standard",          Surcharge = 0m,   Width = 4 },
+            new SeatType { Id = 2, Code = "VIP",        Name = "VIP",                 Surcharge = 200m, Width = 5 },
+            new SeatType { Id = 3, Code = "LOVE",       Name = "Love seat (for two)", Surcharge = 300m, Width = 8 },
+            new SeatType { Id = 4, Code = "WHEELCHAIR", Name = "Wheelchair accessible", Surcharge = 0m,  Width = 8 });
     }
 }

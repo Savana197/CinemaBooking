@@ -19,7 +19,7 @@ public class HallConfiguration : IEntityTypeConfiguration<Hall>
         b.ToTable(t =>
         {
             t.HasCheckConstraint("CK_Hall_GridRows", "[GridRows] BETWEEN 1 AND 50");
-            t.HasCheckConstraint("CK_Hall_GridColumns", "[GridColumns] BETWEEN 1 AND 60");
+            t.HasCheckConstraint("CK_Hall_GridColumns", "[GridColumns] BETWEEN 4 AND 200");
         });
     }
 }

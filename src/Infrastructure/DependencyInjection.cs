@@ -16,6 +16,7 @@ public static class DependencyInjection
         services.AddScoped<ICinemaRepository, CinemaRepository>();
         services.AddScoped<IMovieRepository, MovieRepository>();
         services.AddScoped<ISeatTypeRepository, SeatTypeRepository>();
+        services.AddScoped<IHallRepository, HallRepository>();
         return services;
     }
 }
