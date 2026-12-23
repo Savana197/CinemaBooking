@@ -8,7 +8,7 @@ public class HallAddRequestValidator : AbstractValidator<HallAddRequest>
 {
     public HallAddRequestValidator()
     {
-        RuleFor(x => x.CinemaId).NotEmpty();
+        RuleFor(x => x.CinemaId).GreaterThan(0);
         RuleFor(x => x.Name).NotEmpty().MaximumLength(50);
         RuleFor(x => x.GridColumns).NotEmpty().InclusiveBetween(4,200);
         RuleFor(x => x.GridRows).NotEmpty().InclusiveBetween(1,50);

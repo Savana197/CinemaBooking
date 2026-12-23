@@ -29,5 +29,6 @@ public class AppDbContext : IdentityDbContext<AppUser, AppRole, Guid>
     {
         configurationBuilder.Properties<decimal>().HavePrecision(10, 2);
         configurationBuilder.Properties<Enum>().HaveConversion<string>().HaveMaxLength(20);
+        configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
     }
 }
