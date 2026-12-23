@@ -37,7 +37,6 @@ public class HallService : IHallService
         Cinema cinema = await _cinemaRepository.GetCinemaById(request.CinemaId, cancellationToken) ?? throw new NotFoundException($"Cinema with id = {request.CinemaId} doesn't exit");
         if(!cinema.IsActive) throw new ConflictException($"Cinema with id = {request.CinemaId} is not active");
 
-
         bool hallExists = await _hallRepository.HallExists(request.Name.Trim(), request.CinemaId, null, cancellationToken);
         if (hallExists) throw new ConflictException($"{request.Name} hall already exists in cinema with the id = {request.CinemaId}");
 

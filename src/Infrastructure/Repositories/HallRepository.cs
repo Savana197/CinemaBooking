@@ -22,7 +22,7 @@ public class HallRepository : IHallRepository
     public Task<List<Hall>> GetAllHalls(int cinemaId, bool includeInactive, CancellationToken cancellationToken)
     {
         IQueryable<Hall> query = _context.Halls.AsNoTracking().Where(h => h.CinemaId == cinemaId);
-        if(!includeInactive) query = query.Where(h => h.IsActive);
+        if (!includeInactive) query = query.Where(h => h.IsActive);
         return query.OrderBy(h => h.Name).ToListAsync(cancellationToken);
     }
 
@@ -39,7 +39,12 @@ public class HallRepository : IHallRepository
     public Task<bool> HallExists(string name, int cinemaId, int? excludeId, CancellationToken cancellationToken)
     {
         IQueryable<Hall> query = _context.Halls.Where(h => h.Name == name && h.CinemaId == cinemaId);
-        if(excludeId.HasValue) query = query.Where(h => h.Id!=excludeId);
+        if (excludeId.HasValue) query = query.Where(h => h.Id != excludeId);
         return query.AnyAsync(cancellationToken);
+    }
+    public Task LockHall(int hallId, CancellationToken cancellationToken)
+    {
+        return _context.Database.ExecuteSqlAsync(
+            $"SELECT Id FROM Halls WITH (UPDLOCK) Where ID = {hallId}", cancellationToken);
     }
 }

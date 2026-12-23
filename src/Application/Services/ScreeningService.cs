@@ -44,15 +44,20 @@ public class ScreeningService : IScreeningService
 
         const int breakBetweenScreenings = 15;
         DateTime endsAtUtc = request.StartsAtUtc.AddMinutes(movie.DurationMinutes+breakBetweenScreenings);
-        bool hasOverlap = await _screeningRepository.HasOverlap(hall.Id, request.StartsAtUtc, endsAtUtc, cancellationToken);
-        if(hasOverlap) throw new ConflictException("Screening time overlaps with other screenings");
 
         Screening toAdd = request.ToScreening();
         toAdd.EndsAtUtc = endsAtUtc;
         toAdd.ScreeningSeats = hall.Seats.Where(s => s.IsActive).Select(s => new ScreeningSeat(){SeatId = s.Id}).ToList();
 
-        _screeningRepository.AddScreening(toAdd);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await _unitOfWork.ExecuteInTransactionAsync(async () => {
+            await _hallRepository.LockHall(hall.Id, cancellationToken);
+            bool hasOverlap = await _screeningRepository.HasOverlap(hall.Id, request.StartsAtUtc, endsAtUtc, cancellationToken);
+            if(hasOverlap) throw new ConflictException("Screening time overlaps with other screenings");
+
+            _screeningRepository.AddScreening(toAdd);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+        }, cancellationToken);
+        
         return toAdd.ToScreeningResponse();
     }
 

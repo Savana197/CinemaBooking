@@ -10,5 +10,6 @@ public interface IHallRepository
     public Task<bool> HallExists(string name, int cinemaId, int? excludeId, CancellationToken cancellationToken);
     public Task<List<Hall>> GetAllHalls(int cinemaId, bool includeInactive, CancellationToken cancellationToken);
     public Task<Hall?> GetHallWithoutSeats(int id, CancellationToken cancellationToken);
+    public Task LockHall(int hallId, CancellationToken cancellationToken);
     
 }

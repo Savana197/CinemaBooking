@@ -12,6 +12,14 @@ public class UnitOfWork : IUnitOfWork
     {
         _context = context;
     }
+
+    public async Task ExecuteInTransactionAsync(Func<Task> action, CancellationToken cancellationToken)
+    {
+        await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
+        await action();
+        await transaction.CommitAsync(cancellationToken);
+    }
+
     public Task<int> SaveChangesAsync(CancellationToken cancellationToken=default)
     {
         return _context.SaveChangesAsync(cancellationToken);
