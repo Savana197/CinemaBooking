@@ -1,4 +1,3 @@
-using System;
 using System.Net;
 using System.Net.Http.Json;
 using CinemaBooking.Application.DTO;
@@ -8,18 +7,21 @@ namespace CinemaBooking.Tests.IntegrationTests;
 
 public class ScreeningsControllerIntegrationTest : IClassFixture<CustomWebApplicationFactory>
 {
-    private readonly HttpClient _client;
+    private readonly CustomWebApplicationFactory _factory;
 
     public ScreeningsControllerIntegrationTest(CustomWebApplicationFactory factory)
     {
-        _client = factory.CreateClient();
+        _factory = factory;
     }
+
     [Fact]
     public async Task PostScreening_SimultaneousOverlappingRequests_OnlyOneSucceeds()
     {
         //Arrange
+        HttpClient client = await _factory.CreateAdminClientAsync();
+
         var cinemaRequest = new CinemaAddRequest("Cineplexx", "Beograd", "Bulevar Mihajla Pupina 4");
-        var cinemaResponse = await _client.PostAsJsonAsync("/api/cinemas", cinemaRequest);
+        var cinemaResponse = await client.PostAsJsonAsync("/api/cinemas", cinemaRequest);
         var cinema = await cinemaResponse.Content.ReadFromJsonAsync<CinemaResponse>() ?? throw new NotFoundException("Adding cinema failed");
 
         var hallRequest = new HallAddRequest(
@@ -30,9 +32,9 @@ public class ScreeningsControllerIntegrationTest : IClassFixture<CustomWebApplic
             Rows:
             [
                 ["STANDARD", "STANDARD", "STANDARD"],
-        ["VIP", "VIP"]
+                ["VIP", "VIP"]
             ]);
-        var hallResponse = await _client.PostAsJsonAsync("/api/halls", hallRequest);
+        var hallResponse = await client.PostAsJsonAsync("/api/halls", hallRequest);
         var hall = await hallResponse.Content.ReadFromJsonAsync<HallResponse>() ?? throw new NotFoundException("Adding hall failed");
 
         var movieRequest = new MovieAddRequest(
@@ -42,7 +44,7 @@ public class ScreeningsControllerIntegrationTest : IClassFixture<CustomWebApplic
             AgeRating: null,
             ReleaseDate: null,
             PosterUrl: null);
-        var movieResponse = await _client.PostAsJsonAsync("/api/movies", movieRequest);
+        var movieResponse = await client.PostAsJsonAsync("/api/movies", movieRequest);
         var movie = await movieResponse.Content.ReadFromJsonAsync<MovieResponse>() ?? throw new NotFoundException("Adding movie failed");
 
         var screeningRequest = new ScreeningAddRequest(
@@ -52,9 +54,10 @@ public class ScreeningsControllerIntegrationTest : IClassFixture<CustomWebApplic
             BasePrice: 500m);
 
         //Act
-        Task<HttpResponseMessage> first = _client.PostAsJsonAsync("/api/screenings", screeningRequest);
-        Task<HttpResponseMessage> second = _client.PostAsJsonAsync("/api/screenings", screeningRequest);
+        Task<HttpResponseMessage> first = client.PostAsJsonAsync("/api/screenings", screeningRequest);
+        Task<HttpResponseMessage> second = client.PostAsJsonAsync("/api/screenings", screeningRequest);
         HttpResponseMessage[] responses = await Task.WhenAll(first, second);
+
         //Assert
         Assert.Equal(1, responses.Count(r => r.StatusCode == HttpStatusCode.Created));
         Assert.Equal(1, responses.Count(r => r.StatusCode == HttpStatusCode.Conflict));

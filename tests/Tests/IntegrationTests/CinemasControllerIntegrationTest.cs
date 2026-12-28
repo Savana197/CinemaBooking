@@ -1,4 +1,3 @@
-using System;
 using System.Net;
 using System.Net.Http.Json;
 using CinemaBooking.Application.DTO;
@@ -7,20 +6,22 @@ namespace CinemaBooking.Tests.IntegrationTests;
 
 public class CinemasControllerIntegrationTest : IClassFixture<CustomWebApplicationFactory>
 {
-    private readonly HttpClient _client;
+    private readonly CustomWebApplicationFactory _factory;
 
     public CinemasControllerIntegrationTest(CustomWebApplicationFactory factory)
     {
-        _client = factory.CreateClient();
+        _factory = factory;
     }
+
     [Fact]
     public async Task PostCinema_ValidRequest_ReturnsCreated()
     {
-         //Arrange
+        //Arrange
+        HttpClient client = await _factory.CreateAdminClientAsync();
         var request = new CinemaAddRequest("Cineplexx", "Beograd", "Bulevar Mihajla Pupina 4");
 
         //Act
-        HttpResponseMessage response = await _client.PostAsJsonAsync("/api/cinemas", request);
+        HttpResponseMessage response = await client.PostAsJsonAsync("/api/cinemas", request);
 
         //Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -32,5 +33,19 @@ public class CinemasControllerIntegrationTest : IClassFixture<CustomWebApplicati
         Assert.Equal(request.Name, created.Name);
         Assert.Equal(request.City, created.City);
         Assert.Equal(request.Address, created.Address);
+    }
+
+    [Fact]
+    public async Task PostCinema_WithoutToken_ReturnsUnauthorized()
+    {
+        //Arrange
+        HttpClient client = _factory.CreateClient();
+        var request = new CinemaAddRequest("Cinema City", "Novi Sad", "Bulevar Oslobodjenja 1");
+
+        //Act
+        HttpResponseMessage response = await client.PostAsJsonAsync("/api/cinemas", request);
+
+        //Assert
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 }

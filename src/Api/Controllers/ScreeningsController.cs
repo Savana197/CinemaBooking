@@ -1,6 +1,7 @@
 using CinemaBooking.Application.DTO;
 using CinemaBooking.Application.ServiceContracts;
 using CinemaBooking.Application.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -17,6 +18,7 @@ namespace CinemaBooking.Api.Controllers
             _screeningService = screeningService;
         }
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult<ScreeningResponse>> PostScreening(ScreeningAddRequest request, CancellationToken cancellationToken)
         {
             ScreeningResponse response = await _screeningService.AddScreening(request, cancellationToken);
@@ -35,6 +37,7 @@ namespace CinemaBooking.Api.Controllers
             return Ok(response);
         }
         [HttpPost("{id:int}/cancel")]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult> CancelScreening(int id, CancellationToken cancellationToken)
         {
             await _screeningService.CancelScreening(id, cancellationToken);

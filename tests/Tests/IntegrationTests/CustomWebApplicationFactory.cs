@@ -1,3 +1,6 @@
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using CinemaBooking.Application.DTO;
 using CinemaBooking.Infrastructure.Data;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -12,9 +15,28 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>, IAsyn
     private readonly MsSqlContainer _db =
         new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-latest").Build();
 
+    public const string AdminEmail = "admin@test.com";
+    public const string AdminPassword = "Admin123!";
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("ConnectionStrings:Default", _db.GetConnectionString());
+        builder.UseSetting("Admin:Email", AdminEmail);
+        builder.UseSetting("Admin:Password", AdminPassword);
+        builder.UseSetting("Jwt:Key", "test-key-that-is-at-least-32-bytes-long");
+    }
+    public async Task<HttpClient> CreateAdminClientAsync()
+    {
+        HttpClient client = CreateClient();
+
+        var request = new LoginRequest(AdminEmail, AdminPassword);
+        HttpResponseMessage response = await client.PostAsJsonAsync("/api/auth/login", request);
+        response.EnsureSuccessStatusCode();
+
+        var auth = await response.Content.ReadFromJsonAsync<AuthResponse>()
+            ?? throw new InvalidOperationException("Admin login failed");
+
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", auth.Token);
+        return client;
     }
 
     public async Task InitializeAsync()

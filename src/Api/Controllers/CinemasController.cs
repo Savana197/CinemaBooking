@@ -1,5 +1,6 @@
 using CinemaBooking.Application.DTO;
 using CinemaBooking.Application.ServiceContracts;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CinemaBooking.Api.Controllers
@@ -15,6 +16,7 @@ namespace CinemaBooking.Api.Controllers
             _cinemaService = cinemaService;
         }
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult<CinemaResponse>> PostCinema(CinemaAddRequest request, CancellationToken cancellationToken)
         {
             CinemaResponse created = await _cinemaService.AddCinema(request, cancellationToken);
@@ -33,18 +35,21 @@ namespace CinemaBooking.Api.Controllers
             return Ok(cinemas);
         }
         [HttpPut("{id:int}")]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult<CinemaResponse>> UpdateCinema(int id, CinemaUpdateRequest request, CancellationToken cancellationToken)
         {
             CinemaResponse updated = await _cinemaService.UpdateCinema(id, request, cancellationToken);
             return Ok(updated);
         }
         [HttpPost("{id:int}/activate")]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult> ActivateCinema(int id, CancellationToken cancellationToken)
         {
             await _cinemaService.ActivateCinema(id, cancellationToken);
             return NoContent();
         }
         [HttpPost("{id:int}/deactivate")]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult> DeactivateCinema(int id, CancellationToken cancellationToken)
         {
             await _cinemaService.DeactivateCinema(id, cancellationToken);

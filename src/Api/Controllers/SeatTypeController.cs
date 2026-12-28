@@ -1,5 +1,6 @@
 using CinemaBooking.Application.DTO;
 using CinemaBooking.Application.ServiceContracts;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CinemaBooking.Api.Controllers
@@ -30,6 +31,7 @@ namespace CinemaBooking.Api.Controllers
         }
 
         [HttpPut("{id:int}")]
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult<SeatTypeResponse>> UpdateSeatType(int id, SeatTypeUpdateRequest request, CancellationToken cancellationToken)
         {
             SeatTypeResponse response = await _seatTypeService.UpdateSeatType(id, request, cancellationToken);
