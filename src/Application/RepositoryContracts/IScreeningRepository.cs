@@ -9,4 +9,5 @@ public interface IScreeningRepository
     Task<bool> HasOverlap(int hallId, DateTime startsAtUtc, DateTime endsAtUtc, CancellationToken cancellationToken);
     Task<Screening?> GetScreeningById(int id, CancellationToken cancellationToken);
     Task<Screening?> GetScreeningWithSeats(int id, CancellationToken cancellationToken);
+    Task<Screening?> GetScreeningWithSomeSeats(int id, List<int> seatIds, CancellationToken cancellationToken);
 }

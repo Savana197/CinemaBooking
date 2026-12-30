@@ -1,6 +1,9 @@
 using System;
+using CinemaBooking.Application.Exceptions;
 using CinemaBooking.Application.RepositoryContracts;
 using CinemaBooking.Infrastructure.Data;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 
 namespace CinemaBooking.Infrastructure.Repositories;
 
@@ -20,8 +23,20 @@ public class UnitOfWork : IUnitOfWork
         await transaction.CommitAsync(cancellationToken);
     }
 
-    public Task<int> SaveChangesAsync(CancellationToken cancellationToken=default)
+    public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
-        return _context.SaveChangesAsync(cancellationToken);
+        try
+        {
+            return await _context.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException ex)
+        {
+            throw new ConcurrencyException("Data was changed by another request", ex);
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 })
+        {
+            throw new DuplicateException("Duplicate value", ex);
+        }
+
     }
 }

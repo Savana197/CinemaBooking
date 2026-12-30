@@ -47,6 +47,7 @@ public static class DependencyInjection
         services.AddScoped<IScreeningRepository, ScreeningRepository>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddTransient<IJwtService, JwtService>();
+        services.AddScoped<ISeatHoldRepository, SeatHoldRepository>();
         return services;
     }
 }

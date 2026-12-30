@@ -1,0 +1,24 @@
+using System;
+using CinemaBooking.Application.DTO;
+using CinemaBooking.Application.RepositoryContracts;
+using CinemaBooking.Application.ServiceContracts;
+using CinemaBooking.Domain.Entities;
+using CinemaBooking.Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
+
+namespace CinemaBooking.Infrastructure.Repositories;
+
+public class SeatHoldRepository : ISeatHoldRepository
+{
+    private readonly AppDbContext _context;
+
+    public SeatHoldRepository(AppDbContext context)
+    {
+        _context = context;
+    }
+    public async Task<SeatHold?> GetActiveHold(Guid userId, int ScreeningId, CancellationToken cancellationToken)
+    {
+        return await _context.SeatHolds.FirstOrDefaultAsync(sh => sh.UserId == userId && sh.ScreeningId == ScreeningId && sh.Status==SeatHoldStatus.Active, cancellationToken);
+    }
+
+}

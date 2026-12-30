@@ -55,6 +55,14 @@ public class ScreeningRepository : IScreeningRepository
 
     }
 
+    public Task<Screening?> GetScreeningWithSomeSeats(int id, List<int> seatIds, CancellationToken cancellationToken)
+    {
+        return _context.Screenings.
+            Include(s => s.ScreeningSeats.Where(ss => seatIds.Contains(ss.SeatId))).
+             ThenInclude(ss => ss.Seat).
+                ThenInclude(seat => seat.SeatType).FirstOrDefaultAsync(s => s.Id == id, cancellationToken);
+    }
+
     public Task<bool> HasOverlap(int hallId, DateTime startsAtUtc, DateTime endsAtUtc, CancellationToken cancellationToken)
     {
         IQueryable<Screening> query = _context.Screenings.

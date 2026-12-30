@@ -38,6 +38,20 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>, IAsyn
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", auth.Token);
         return client;
     }
+    public async Task<HttpClient> CreateVisitorClientAsync(string email)
+    {
+        HttpClient client = CreateClient();
+
+        var request = new RegisterRequest(email, "Visitor123!", "Visitor123!", "Test", "Visitor");
+        HttpResponseMessage response = await client.PostAsJsonAsync("/api/auth/register", request);
+        response.EnsureSuccessStatusCode();
+
+        var auth = await response.Content.ReadFromJsonAsync<AuthResponse>()
+            ?? throw new InvalidOperationException("Visitor registration failed");
+
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", auth.Token);
+        return client;
+    }
 
     public async Task InitializeAsync()
     {
