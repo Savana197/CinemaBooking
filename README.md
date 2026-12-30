@@ -27,7 +27,7 @@ REST API for cinema ticket reservations. Visitors can browse screenings and temp
 
 ## Design decisions
 
-- **Overlapping screenings:** Adding a screening locks the hall row (`UPDLOCK`) inside a transaction, so two requests for the same hall are checked one after the other. Admins rarely add screenings, so the short wait is not a problem.
+- **Overlapping screenings:** Two new screenings are two separate inserts, so there is no shared row where a `RowVersion` could detect the conflict. Instead, adding a screening locks the hall row (`UPDLOCK`) inside a transaction, so requests for the same hall are checked one after the other.
 - **Double booking:** Many people pick seats at the same time, so locking the whole screening would make them wait for each other even when they want different seats. Instead, each seat has a `RowVersion`. If two users go for the same seat, the first one gets it and the second gets a `409 Conflict`.
 - **Expired holds:** A seat counts as free as soon as its hold expires, even if the hold is still in the database. This way correctness doesn't depend on a cleanup job running on time.
 
