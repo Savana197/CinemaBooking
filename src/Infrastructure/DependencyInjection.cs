@@ -48,6 +48,7 @@ public static class DependencyInjection
         services.AddScoped<IAuthService, AuthService>();
         services.AddTransient<IJwtService, JwtService>();
         services.AddScoped<ISeatHoldRepository, SeatHoldRepository>();
+        services.AddScoped<IBookingRepository, BookingRepository>();
         return services;
     }
 }
