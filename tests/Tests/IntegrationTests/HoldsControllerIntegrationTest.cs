@@ -56,7 +56,58 @@ public class HoldsControllerIntegrationTest : IClassFixture<CustomWebApplication
         Assert.Equal(1, responses.Count(r => r.StatusCode == HttpStatusCode.OK));
         Assert.Equal(1, responses.Count(r => r.StatusCode == HttpStatusCode.Conflict));
     }
+    [Fact]
+    public async Task DeleteHold_OwnHold_ReleasesSeat()
+    {
+        //Arrange
+        var (screeningId, seatIds) = await CreateScreeningAsync();
+        HttpClient client = await _factory.CreateVisitorClientAsync("own-hold@test.com");
+        var hold = await PostAsync<HoldResponse>(client, "/api/holds", new HoldAddRequest(screeningId, [seatIds[0]]));
 
+        //Act
+        HttpResponseMessage response = await client.DeleteAsync($"/api/holds/{hold.Id}");
+
+        //Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal("Available", await GetSeatStatusAsync(client, screeningId, seatIds[0]));
+    }
+
+    [Fact]
+    public async Task DeleteHold_AnotherUsersHold_ReturnsNotFound()
+    {
+        //Arrange
+        var (screeningId, seatIds) = await CreateScreeningAsync();
+        HttpClient owner = await _factory.CreateVisitorClientAsync("hold-owner@test.com");
+        HttpClient other = await _factory.CreateVisitorClientAsync("other-user@test.com");
+        var hold = await PostAsync<HoldResponse>(owner, "/api/holds", new HoldAddRequest(screeningId, [seatIds[0]]));
+
+        //Act
+        HttpResponseMessage response = await other.DeleteAsync($"/api/holds/{hold.Id}");
+
+        //Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal("Held", await GetSeatStatusAsync(owner, screeningId, seatIds[0]));
+    }
+
+    [Fact]
+    public async Task DeleteHold_NonExistingHold_ReturnsNotFound()
+    {
+        //Arrange
+        HttpClient client = await _factory.CreateVisitorClientAsync("no-hold@test.com");
+
+        //Act
+        HttpResponseMessage response = await client.DeleteAsync($"/api/holds/{Guid.NewGuid()}");
+
+        //Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    private static async Task<string> GetSeatStatusAsync(HttpClient client, int screeningId, int seatId)
+    {
+        var map = await client.GetFromJsonAsync<ScreeningSeatsResponse>($"/api/screenings/{screeningId}/seats")
+            ?? throw new InvalidOperationException("Seat map is empty");
+        return map.ScreeningSeats.Single(s => s.SeatId == seatId).Status;
+    }
     private async Task<(int ScreeningId, List<int> SeatIds)> CreateScreeningAsync()
     {
         HttpClient admin = await _factory.CreateAdminClientAsync();
@@ -85,4 +136,5 @@ public class HoldsControllerIntegrationTest : IClassFixture<CustomWebApplication
         return await response.Content.ReadFromJsonAsync<T>()
             ?? throw new InvalidOperationException($"Empty response from {url}");
     }
+
 }

@@ -24,5 +24,12 @@ namespace CinemaBooking.Api.Controllers
             HoldResponse response = await _seatHoldService.HoldSeats(request, cancellationToken);
             return Ok(response);
         }
+        [HttpDelete("{id:guid}")]
+        [Authorize]
+        public async Task<ActionResult> DeleteHold(Guid id, CancellationToken cancellationToken)
+        {
+            await _seatHoldService.ReleaseHold(id, cancellationToken);
+            return NoContent();
+        }
     }
 }

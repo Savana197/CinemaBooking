@@ -6,4 +6,5 @@ namespace CinemaBooking.Application.RepositoryContracts;
 public interface ISeatHoldRepository
 {
     Task<SeatHold?> GetActiveHold(Guid userId, int ScreeningId, CancellationToken cancellationToken);
+    Task<SeatHold?> GetHoldById(Guid id, CancellationToken cancellationToken);
 }

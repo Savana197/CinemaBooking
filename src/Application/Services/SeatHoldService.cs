@@ -99,4 +99,28 @@ public class SeatHoldService : ISeatHoldService
 
 
     }
+
+    public async Task ReleaseHold(Guid id, CancellationToken cancellationToken)
+    {
+       Guid userId = _user.CurrentUserId();
+       SeatHold hold = await _seatHoldRepository.GetHoldById(id, cancellationToken) ?? throw new NotFoundException($"Hold with id={id} doesn't exist");
+       if(hold.UserId!=userId) throw new NotFoundException($"Hold with id={id} doesn't exist");
+       if(hold.Status!=SeatHoldStatus.Active) throw new ConflictException("Only active holds can be released");
+       hold.Status = SeatHoldStatus.Released;
+       foreach (var screeningSeat in hold.ScreeningSeats)
+        {
+            screeningSeat.Status=ScreeningSeatStatus.Available;
+            screeningSeat.HeldUntilUtc = null;
+            screeningSeat.SeatHold = null;
+        }
+        try
+        {
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+        catch (ConcurrencyException)
+        {
+            throw new ConflictException("Only active holds can be released");
+        }
+        
+    }
 }

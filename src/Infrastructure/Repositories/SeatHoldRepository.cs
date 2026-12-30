@@ -21,4 +21,8 @@ public class SeatHoldRepository : ISeatHoldRepository
         return await _context.SeatHolds.FirstOrDefaultAsync(sh => sh.UserId == userId && sh.ScreeningId == ScreeningId && sh.Status==SeatHoldStatus.Active, cancellationToken);
     }
 
+    public async Task<SeatHold?> GetHoldById(Guid id, CancellationToken cancellationToken)
+    {
+        return await _context.SeatHolds.Include(sh => sh.ScreeningSeats).FirstOrDefaultAsync(sh => sh.Id == id, cancellationToken);
+    }
 }
