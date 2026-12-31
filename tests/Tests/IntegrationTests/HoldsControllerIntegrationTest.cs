@@ -1,6 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
 using CinemaBooking.Application.DTO;
+using CinemaBooking.Application.RepositoryContracts;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace CinemaBooking.Tests.IntegrationTests;
 
@@ -97,5 +99,27 @@ public class HoldsControllerIntegrationTest : IntegrationTestBase
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
-   
+    [Fact]
+    public async Task ExpireHolds_ExpiredHold_ReleasesSeat()
+    {
+        //Arrange
+        var (screeningId, seatIds) = await CreateScreeningAsync();
+        HttpClient client = await _factory.CreateVisitorClientAsync("expired-hold@test.com");
+        var request = new HoldAddRequest(screeningId, [seatIds[0]]);
+        await PostAsync<HoldResponse>(client, "/api/holds", request);
+
+        //Act
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var repository = scope.ServiceProvider.GetRequiredService<ISeatHoldRepository>();
+            // Holds last 10 minutes, so 11 minutes from now this one is expired
+            await repository.ExpireHolds(DateTime.UtcNow.AddMinutes(11), CancellationToken.None);
+        }
+
+        //Assert
+        Assert.Equal("Available", await GetSeatStatusAsync(client, screeningId, seatIds[0]));
+
+        HttpResponseMessage secondHold = await client.PostAsJsonAsync("/api/holds", request);
+        Assert.Equal(HttpStatusCode.OK, secondHold.StatusCode);
+    }
 }

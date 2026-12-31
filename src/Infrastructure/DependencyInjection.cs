@@ -1,6 +1,7 @@
 using System.Text;
 using CinemaBooking.Application.RepositoryContracts;
 using CinemaBooking.Application.ServiceContracts;
+using CinemaBooking.Infrastructure.BackgroundJobs;
 using CinemaBooking.Infrastructure.Data;
 using CinemaBooking.Infrastructure.Identity;
 using CinemaBooking.Infrastructure.Repositories;
@@ -49,6 +50,7 @@ public static class DependencyInjection
         services.AddTransient<IJwtService, JwtService>();
         services.AddScoped<ISeatHoldRepository, SeatHoldRepository>();
         services.AddScoped<IBookingRepository, BookingRepository>();
+        services.AddHostedService<ExpiredHoldsCleanupService>();
         return services;
     }
 }

@@ -16,6 +16,22 @@ public class SeatHoldRepository : ISeatHoldRepository
     {
         _context = context;
     }
+
+    public async Task<int> ExpireHolds(DateTime now, CancellationToken cancellationToken)
+    {
+        await _context.ScreeningSeats.
+            Where(ss => ss.Status == ScreeningSeatStatus.Held && ss.HeldUntilUtc<=now).
+            ExecuteUpdateAsync(s => s.
+                SetProperty(ss => ss.Status, ScreeningSeatStatus.Available).
+                SetProperty(ss => ss.SeatHoldId, (Guid?)null).
+                SetProperty(ss => ss.HeldUntilUtc, (DateTime?)null), cancellationToken
+            );
+        return await _context.SeatHolds.
+            Where(sh => sh.Status == SeatHoldStatus.Active && sh.ExpiresAtUtc<=now).
+            ExecuteUpdateAsync(s => s.
+                SetProperty(sh => sh.Status, SeatHoldStatus.Expired), cancellationToken);
+    }
+
     public async Task<SeatHold?> GetActiveHold(Guid userId, int ScreeningId, CancellationToken cancellationToken)
     {
         return await _context.SeatHolds.FirstOrDefaultAsync(sh => sh.UserId == userId && sh.ScreeningId == ScreeningId && sh.Status == SeatHoldStatus.Active, cancellationToken);
@@ -38,4 +54,5 @@ public class SeatHoldRepository : ISeatHoldRepository
                     ThenInclude(s => s.SeatType).
             FirstOrDefaultAsync(sh => sh.Id == id, cancellationToken);
     }
+    
 }
