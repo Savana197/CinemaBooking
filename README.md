@@ -1,8 +1,10 @@
 # CinemaBooking
 
+[![CI](https://github.com/Savana197/CinemaBooking/actions/workflows/ci.yml/badge.svg)](https://github.com/Savana197/CinemaBooking/actions/workflows/ci.yml)
+
 REST API for cinema ticket reservations. Visitors can browse screenings and temporarily hold seats, while admins manage cinemas, halls, movies and screenings.
 
-**Status:** in progress. Next up: releasing a hold, ticket purchase and automatic cleanup of expired holds.
+**Status:** in progress. Next up: deployment, a React frontend and live seat updates.
 
 ## Tech stack
 
