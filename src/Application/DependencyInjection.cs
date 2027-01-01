@@ -18,6 +18,7 @@ public static class DependencyInjection
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly);
         services.AddScoped<ISeatHoldService, SeatHoldService>();
         services.AddScoped<IBookingService, BookingService>();
+        services.AddScoped<ITicketService, TicketService>();
         return services;
     }
 }

@@ -51,6 +51,7 @@ public static class DependencyInjection
         services.AddScoped<ISeatHoldRepository, SeatHoldRepository>();
         services.AddScoped<IBookingRepository, BookingRepository>();
         services.AddHostedService<ExpiredHoldsCleanupService>();
+        services.AddScoped<ITicketRepository, TicketRepository>();
         return services;
     }
 }

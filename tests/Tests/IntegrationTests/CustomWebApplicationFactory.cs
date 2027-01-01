@@ -52,6 +52,22 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>, IAsyn
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", auth.Token);
         return client;
     }
+    public async Task<HttpClient> CreateWorkerClientAsync(string email)
+    {
+        HttpClient admin = await CreateAdminClientAsync();
+        var request = new RegisterRequest(email, "Worker123!", "Worker123!", "Test", "Worker");
+        (await admin.PostAsJsonAsync("/api/auth/workers", request)).EnsureSuccessStatusCode();
+
+        HttpClient client = CreateClient();
+        HttpResponseMessage response = await client.PostAsJsonAsync("/api/auth/login", new LoginRequest(email, "Worker123!"));
+        response.EnsureSuccessStatusCode();
+
+        var auth = await response.Content.ReadFromJsonAsync<AuthResponse>()
+            ?? throw new InvalidOperationException("Worker login failed");
+
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", auth.Token);
+        return client;
+    }
 
     public async Task InitializeAsync()
     {

@@ -20,7 +20,7 @@ public class BookingsControllerIntegrationTest : IntegrationTestBase
         HttpResponseMessage response = await client.PostAsJsonAsync("/api/bookings", new BookingAddRequest(hold.Id));
 
         //Assert
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
 
         var booking = await response.Content.ReadFromJsonAsync<BookingResponse>();
         Assert.NotNull(booking);
@@ -48,7 +48,7 @@ public class BookingsControllerIntegrationTest : IntegrationTestBase
             client.PostAsJsonAsync("/api/bookings", request));
 
         //Assert
-        Assert.Equal(1, responses.Count(r => r.StatusCode == HttpStatusCode.OK));
+        Assert.Equal(1, responses.Count(r => r.StatusCode == HttpStatusCode.Created));
         Assert.Equal(1, responses.Count(r => r.StatusCode == HttpStatusCode.Conflict));
     }
 
