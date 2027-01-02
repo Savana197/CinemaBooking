@@ -39,7 +39,7 @@ public class ScreeningService : IScreeningService
         Hall hall = await _hallRepository.GetHallById(request.HallId,cancellationToken) ?? throw new NotFoundException($"Hall with id = {request.HallId} doesn't exist");
         if(!hall.IsActive) throw new ConflictException($"Hall with id = {hall.Id} isn't active");
         
-        Cinema cinema = await _cinemaRepository.GetCinemaById(hall.CinemaId, cancellationToken) ?? throw new NotFoundException($"Cinema with id = {hall.CinemaId} doesn't exit");
+        Cinema cinema = await _cinemaRepository.GetCinemaById(hall.CinemaId, cancellationToken) ?? throw new NotFoundException($"Cinema with id = {hall.CinemaId} doesn't exist");
         if(!cinema.IsActive) throw new ConflictException($"Cinema with id = {hall.CinemaId} is not active");
 
         const int breakBetweenScreenings = 15;
@@ -77,13 +77,13 @@ public class ScreeningService : IScreeningService
 
     public async Task<ScreeningResponse> GetScreeningById(int id, CancellationToken cancellationToken)
     {
-        Screening screening = await _screeningRepository.GetScreeningById(id, cancellationToken) ?? throw new NotFoundException($"Screening with id={id} doesnt't exist");
+        Screening screening = await _screeningRepository.GetScreeningById(id, cancellationToken) ?? throw new NotFoundException($"Screening with id={id} doesn't exist");
         return screening.ToScreeningResponse();
     }
 
     public async Task<ScreeningSeatsResponse> GetScreeningSeats(int id, CancellationToken cancellationToken)
     {
-        Screening screeningWithSeats = await _screeningRepository.GetScreeningWithSeats(id, cancellationToken) ?? throw new NotFoundException($"Screening with id={id} doesnt't exist");
+        Screening screeningWithSeats = await _screeningRepository.GetScreeningWithSeats(id, cancellationToken) ?? throw new NotFoundException($"Screening with id={id} doesn't exist");
         return screeningWithSeats.ToScreeningSeatsResponse();
     }
 }

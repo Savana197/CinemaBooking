@@ -45,7 +45,7 @@ public class BookingService : IBookingService
         Booking booking = new()
         {
             UserId = userId,
-            ScreeningId = hold.ScreeningId,
+            Screening = hold.Screening,
             SeatHoldId = hold.Id,
             CreatedAtUtc = now,
             TotalPrice = hold.ScreeningSeats.Sum(ss =>
@@ -77,21 +77,7 @@ public class BookingService : IBookingService
             throw new ConflictException("This hold can no longer be booked");
         }
 
-        return new BookingResponse(
-            Id: booking.Id,
-            MovieName: hold.Screening.Movie.Title,
-            HallName: hold.Screening.Hall.Name,
-            StartsAtUtc: hold.Screening.StartsAtUtc,
-            TotalPrice: booking.TotalPrice,
-            Tickets: booking.Tickets.Select(t => new TicketResponse(
-                Id: t.Id,
-                RowLabel: t.ScreeningSeat.Seat.RowLabel,
-                Number: t.ScreeningSeat.Seat.Number,
-                SeatTypeCode: t.ScreeningSeat.Seat.SeatType.Code,
-                Price: t.Price,
-                QrToken: t.QrToken
-            )).ToList()
-        );
+        return booking.ToBookingResponse();
 
     }
 
@@ -100,51 +86,13 @@ public class BookingService : IBookingService
         Guid userId = _user.CurrentUserId();
         Booking booking = await _bookingRepository.GetBookingById(id, cancellationToken) ?? throw new NotFoundException($"Booking with id={id} doesn't exist");
         if(booking.UserId!=userId) throw new NotFoundException($"Booking with id={id} doesn't exist");
-        return new BookingResponse(
-                Id: booking.Id,
-                MovieName: booking.Screening.Movie.Title,
-                HallName: booking.Screening.Hall.Name,
-                StartsAtUtc: booking.Screening.StartsAtUtc,
-                TotalPrice: booking.TotalPrice,
-                Tickets: booking.Tickets.Select(t =>
-                {
-                    return new TicketResponse(
-                        Id: t.Id,
-                        RowLabel: t.ScreeningSeat.Seat.RowLabel,
-                        Number: t.ScreeningSeat.Seat.Number,
-                        SeatTypeCode: t.ScreeningSeat.Seat.SeatType.Code,
-                        Price: t.Price,
-                        QrToken: t.QrToken
-                    );
-                }).ToList()
-            );
+        return booking.ToBookingResponse();
     }
 
     public async Task<List<BookingResponse>> GetBookings(CancellationToken cancellationToken)
     {
         Guid userId = _user.CurrentUserId();
         List<Booking> bookings = await _bookingRepository.GetBookings(userId, cancellationToken);
-        List<BookingResponse> response = bookings.Select(b =>
-        {
-            return new BookingResponse(
-                Id: b.Id,
-                MovieName: b.Screening.Movie.Title,
-                HallName: b.Screening.Hall.Name,
-                StartsAtUtc: b.Screening.StartsAtUtc,
-                TotalPrice: b.TotalPrice,
-                Tickets: b.Tickets.Select(t =>
-                {
-                    return new TicketResponse(
-                        Id: t.Id,
-                        RowLabel: t.ScreeningSeat.Seat.RowLabel,
-                        Number: t.ScreeningSeat.Seat.Number,
-                        SeatTypeCode: t.ScreeningSeat.Seat.SeatType.Code,
-                        Price: t.Price,
-                        QrToken: t.QrToken
-                    );
-                }).ToList()
-            );
-        }).ToList();
-        return response;
+        return bookings.Select(b => b.ToBookingResponse()).ToList();
     }
 }

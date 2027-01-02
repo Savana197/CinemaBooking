@@ -4,11 +4,13 @@
 
 REST API for cinema ticket reservations. Visitors can browse screenings and temporarily hold seats, while admins manage cinemas, halls, movies and screenings.
 
-**Status:** in progress. Next up: deployment, a React frontend and live seat updates.
+**Live demo:** https://cinemabooking-api-dqf5a9b3fwbbbsdx.denmarkeast-01.azurewebsites.net/
+
+**Status:** the API is complete and deployed. Next up: a React frontend with live seat updates.
 
 ## Tech stack
 
-.NET 10, ASP.NET Core Web API, EF Core, SQL Server, ASP.NET Core Identity, JWT, FluentValidation, xUnit, Testcontainers
+.NET 10, ASP.NET Core Web API, EF Core, SQL Server, ASP.NET Core Identity, JWT, FluentValidation, xUnit, Testcontainers, Serilog, Scalar, GitHub Actions, Azure
 
 ## Features
 
@@ -16,6 +18,10 @@ REST API for cinema ticket reservations. Visitors can browse screenings and temp
 - Screening schedule that does not allow overlaps in the same hall
 - Seat holds that expire after 10 minutes
 - Registration, login and roles (visitor, worker, admin)
+- Booking confirmation with a QR ticket for every seat
+- Ticket check-in for workers, where each ticket can be used only once
+- Background job that cleans up expired holds
+- Automatic tests and deployment to Azure on every push
 
 ## Project structure
 
@@ -80,3 +86,7 @@ Docker has to be running, because the tests start their own SQL Server container
 | POST | `/api/cinemas`, `/api/halls`, `/api/movies`, `/api/screenings` | Admin |
 | POST | `/api/screenings/{id}/cancel` | Admin |
 | POST | `/api/holds` | Logged in |
+| POST, DELETE | `/api/holds` | Logged in |
+| POST, GET | `/api/bookings` | Logged in |
+| POST | `/api/tickets/check-in` | Worker, Admin |
+| POST | `/api/auth/workers` | Admin |

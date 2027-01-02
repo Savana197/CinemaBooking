@@ -34,7 +34,7 @@ public class HallService : IHallService
     {
         await _hallAddValidator.ValidateAndThrowAsync(request, cancellationToken);
 
-        Cinema cinema = await _cinemaRepository.GetCinemaById(request.CinemaId, cancellationToken) ?? throw new NotFoundException($"Cinema with id = {request.CinemaId} doesn't exit");
+        Cinema cinema = await _cinemaRepository.GetCinemaById(request.CinemaId, cancellationToken) ?? throw new NotFoundException($"Cinema with id = {request.CinemaId} doesn't exist");
         if(!cinema.IsActive) throw new ConflictException($"Cinema with id = {request.CinemaId} is not active");
 
         bool hallExists = await _hallRepository.HallExists(request.Name.Trim(), request.CinemaId, null, cancellationToken);
